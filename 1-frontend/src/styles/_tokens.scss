@@ -1,0 +1,57 @@
+:root {
+  // Couleurs
+  --lc-ink: #0F2557;
+  --lc-primary: #1A3F94;
+  --lc-primary-hover: #14337A;
+  --lc-primary-soft: #EAF0FC;
+  --lc-signal: #F5B800;
+  --lc-bg: #F4F6FA;
+  --lc-surface: #FFFFFF;
+  --lc-line: #D9DEE7;
+  --lc-text: #17203A;
+  --lc-muted: #5B6577;
+  --lc-danger: #C62F23;
+  --lc-success: #1E8A4C;
+
+  // Statuts
+  --lc-st-en-attente-bg: #FFF3D6; --lc-st-en-attente-fg: #7A5300; --lc-st-en-attente-bar: #F5B800;
+  --lc-st-proposee-bg:   #E3ECFF; --lc-st-proposee-fg:   #1A3F94; --lc-st-proposee-bar:   #1A3F94;
+  --lc-st-confirmee-bg:  #DDF3E4; --lc-st-confirmee-fg:  #13653A; --lc-st-confirmee-bar:  #1E8A4C;
+  --lc-st-refusee-bg:    #FBE3E1; --lc-st-refusee-fg:    #9B2318; --lc-st-refusee-bar:    #C62F23;
+  --lc-st-annulee-bg:    #E8EAEE; --lc-st-annulee-fg:    #4A5262; --lc-st-annulee-bar:    #8B93A3;
+
+  // Typographie
+  --lc-font-title: 'Bricolage Grotesque', system-ui, sans-serif;
+  --lc-font-body: 'Public Sans', system-ui, sans-serif;
+
+  // Espacement (base 4px)
+  --lc-s1: 4px; --lc-s2: 8px; --lc-s3: 12px; --lc-s4: 16px;
+  --lc-s6: 24px; --lc-s8: 32px; --lc-s12: 48px; --lc-s16: 64px;
+
+  // Formes
+  --lc-r-sm: 6px; --lc-r-md: 10px; --lc-r-pill: 999px;
+  --lc-shadow-pop: 0 8px 24px rgba(15, 37, 87, 0.16);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--lc-bg);
+  color: var(--lc-text);
+  font: 400 16px/24px var(--lc-font-body);
+}
+
+h1, h2, h3 { font-family: var(--lc-font-title); color: var(--lc-ink); margin: 0; }
+h1 { font-size: 32px; line-height: 40px; font-weight: 700; }
+h2 { font-size: 24px; line-height: 32px; font-weight: 700; }
+h3 { font-size: 18px; line-height: 26px; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--lc-primary); }
+
+:focus-visible { outline: 3px solid var(--lc-signal); outline-offset: 2px; }
+
+@media (max-width: 640px) { h1 { font-size: 26px; line-height: 32px; } }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}

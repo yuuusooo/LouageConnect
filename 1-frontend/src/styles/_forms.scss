@@ -1,0 +1,65 @@
+// Champs de formulaire, mise en page et classes utilitaires communes.
+
+lc-field { display: block; margin-bottom: var(--lc-s4); }
+
+lc-field input:not([type='radio']):not([type='checkbox']),
+lc-field select,
+lc-field textarea {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  font: inherit;
+  color: var(--lc-text);
+  background: var(--lc-surface);
+  border: 1px solid var(--lc-line);
+  border-radius: var(--lc-r-sm);
+  transition: border-color 150ms;
+}
+lc-field textarea { height: auto; min-height: 96px; padding: 10px 12px; }
+lc-field input:focus, lc-field select:focus, lc-field textarea:focus { border-color: var(--lc-primary); }
+lc-field.has-error input:not([type='radio']):not([type='checkbox']),
+lc-field.has-error select,
+lc-field.has-error textarea { border-color: var(--lc-danger); }
+
+// Cases à cocher et boutons radio (inscription : rôle, destinations)
+.lc-choice-group { display: grid; gap: var(--lc-s2); }
+.lc-choice {
+  display: flex; align-items: center; gap: var(--lc-s2);
+  min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--lc-line); border-radius: var(--lc-r-sm);
+  background: var(--lc-surface); cursor: pointer;
+}
+.lc-choice input { width: 20px; height: 20px; accent-color: var(--lc-primary); }
+.lc-choice:has(input:checked) { border-color: var(--lc-primary); background: var(--lc-primary-soft); }
+
+// Mise en page
+.lc-page { max-width: 1120px; margin: 0 auto; padding: var(--lc-s6) var(--lc-s6) var(--lc-s12); }
+@media (max-width: 640px) { .lc-page { padding: var(--lc-s4) var(--lc-s4) var(--lc-s8); } }
+
+.lc-list { display: grid; gap: var(--lc-s4); }
+@media (min-width: 900px) { .lc-list--2col { grid-template-columns: 1fr 1fr; } }
+
+.lc-section { margin-top: var(--lc-s8); }
+.lc-section > h2 { margin-bottom: var(--lc-s4); }
+
+// Pages publiques (inscription, connexion)
+.lc-public { min-height: 100vh; }
+.lc-public__brand {
+  display: block; padding: var(--lc-s4) var(--lc-s6);
+  font: 700 22px/32px var(--lc-font-title); color: var(--lc-ink);
+  border-bottom: 4px solid var(--lc-signal); background: var(--lc-surface);
+}
+.lc-form-card {
+  max-width: 440px; margin: var(--lc-s8) auto; padding: var(--lc-s8);
+  background: var(--lc-surface); border: 1px solid var(--lc-line); border-radius: var(--lc-r-md);
+}
+.lc-form-card h1 { margin-bottom: var(--lc-s6); font-size: 26px; line-height: 32px; }
+.lc-form-card .lc-form-link { margin-top: var(--lc-s4); font-size: 14px; color: var(--lc-muted); }
+
+// Tableau (tableau de bord administrateur)
+.lc-table-wrap { overflow-x: auto; background: var(--lc-surface); border: 1px solid var(--lc-line); border-radius: var(--lc-r-md); }
+.lc-table { width: 100%; border-collapse: collapse; }
+.lc-table th { padding: 12px 16px; text-align: left; font-size: 14px; font-weight: 600; color: var(--lc-muted); border-bottom: 1px solid var(--lc-line); }
+.lc-table td { padding: 12px 16px; border-bottom: 1px solid var(--lc-line); }
+.lc-table tr:last-child td { border-bottom: 0; }
+.lc-table tbody tr:hover { background: var(--lc-primary-soft); }
