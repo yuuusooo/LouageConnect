@@ -1,0 +1,29 @@
+<lc-page-header title="Proposer un départ" />
+
+@if (loading()) {
+  <lc-spinner label="Chargement de la demande" />
+} @else if (loadError(); as message) {
+  <lc-alert type="error">{{ message }}</lc-alert>
+  <lc-button variant="secondary" (click)="cancel()">Retour aux demandes</lc-button>
+} @else if (request(); as demande) {
+  <lc-request-card [request]="demande" />
+
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (submitError(); as message) {
+      <lc-alert type="error">{{ message }}</lc-alert>
+    }
+
+    <lc-field label="Heure de départ" [error]="timeError()">
+      <input type="time" formControlName="departureTime" />
+    </lc-field>
+
+    <lc-field label="Places disponibles" [hint]="seatsHint(demande)" [error]="seatsError()">
+      <input type="number" formControlName="availableSeats" inputmode="numeric" [attr.min]="1" [attr.max]="MAX_SEATS" />
+    </lc-field>
+
+    <div class="actions">
+      <lc-button type="submit" [loading]="sending()">Envoyer la proposition</lc-button>
+      <lc-button variant="ghost" (click)="cancel()">Annuler</lc-button>
+    </div>
+  </form>
+}

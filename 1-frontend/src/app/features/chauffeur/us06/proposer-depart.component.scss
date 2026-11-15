@@ -1,0 +1,20 @@
+lc-request-card {
+  display: block;
+  max-width: 480px;
+}
+
+.form {
+  max-width: 480px;
+  margin-top: var(--lc-s6);
+  padding: var(--lc-s6);
+  background: var(--lc-surface);
+  border: 1px solid var(--lc-line);
+  border-radius: var(--lc-r-md);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lc-s2);
+  margin-top: var(--lc-s2);
+}
