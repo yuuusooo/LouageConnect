@@ -1,6 +1,49 @@
 import { Routes } from '@angular/router';
 import { UiDemoComponent } from './features/_demo/ui-demo.component';
+import { authGuard } from './core/guards/auth.guard';
+import { roleGuard } from './core/guards/role.guard';
+import { ConnexionComponent } from './features/auth/us02/connexion.component';
+import { AppLayoutComponent } from './features/auth/us02/app-layout.component';
 
 export const routes: Routes = [
   { path: 'demo-ui', component: UiDemoComponent },
+
+  { path: '', pathMatch: 'full', redirectTo: 'connexion' },
+  { path: 'connexion', component: ConnexionComponent },
+  // US01 : { path: 'inscription', component: ... },
+
+  // Pages connectées : en-tête + navigation. Chaque rôle a son parent protégé.
+  {
+    path: '',
+    component: AppLayoutComponent,
+    canActivate: [authGuard],
+    children: [
+      {
+        path: 'passager',
+        canActivate: [roleGuard],
+        data: { role: 'passenger' },
+        children: [
+          // US03, US04, US07, US08, US10, US11 : demandes, demandes/nouvelle, demandes/:id
+        ],
+      },
+      {
+        path: 'chauffeur',
+        canActivate: [roleGuard],
+        data: { role: 'driver' },
+        children: [
+          // US05, US06, US09, US13 : demandes, demandes/:id/proposer, propositions
+        ],
+      },
+      {
+        path: 'admin',
+        canActivate: [roleGuard],
+        data: { role: 'admin' },
+        children: [
+          // US12 : tableau-de-bord
+        ],
+      },
+    ],
+  },
+
+  { path: '**', redirectTo: 'connexion' },
 ];
