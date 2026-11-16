@@ -1,0 +1,27 @@
+<lc-page-header title="Mes propositions" />
+
+@if (loading()) {
+  <lc-spinner label="Chargement de vos propositions" />
+} @else if (error()) {
+  <lc-alert type="error">{{ error() }}</lc-alert>
+} @else if (items().length === 0) {
+  <lc-empty-state title="Aucune proposition envoyée" text="Répondez à une demande pour qu'elle apparaisse ici.">
+    <lc-button action variant="primary" (click)="goToRequests()">Voir les demandes</lc-button>
+  </lc-empty-state>
+} @else {
+  <div class="lc-list lc-list--2col">
+    @for (item of items(); track item.proposal.id) {
+      <lc-proposal-card [proposal]="item.proposal" [request]="item.request">
+        @if (item.proposal.status === 'accepted' && item.request; as r) {
+          <div footer class="confirmed">
+            <p class="confirmed__title">Trajet confirmé</p>
+            <p class="confirmed__line">{{ r.stationName }} → {{ r.destinationName }}</p>
+            <p class="confirmed__line">
+              {{ formatDate(r.travelDate, true) }} · {{ formatHeure(item.proposal.departureTime) }} · {{ formatPassagers(r.passengerCount) }}
+            </p>
+          </div>
+        }
+      </lc-proposal-card>
+    }
+  </div>
+}
