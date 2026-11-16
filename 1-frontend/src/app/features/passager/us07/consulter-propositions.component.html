@@ -8,6 +8,12 @@
   <lc-alert type="error">{{ message }}</lc-alert>
   <lc-button variant="secondary" (click)="back()">Retour à mes demandes</lc-button>
 } @else if (request(); as demande) {
+  
+  <!-- Message de succès US08 -->
+  @if (successMessage()) {
+    <lc-alert type="success">{{ successMessage() }}</lc-alert>
+  }
+
   <lc-request-card [request]="demande" />
 
   @if (proposals().length === 0) {
@@ -19,12 +25,32 @@
     <div class="lc-list lc-list--2col">
       @for (proposition of proposals(); track proposition.id) {
         <lc-proposal-card [proposal]="proposition">
-          <!-- US08 : bouton « Accepter » ici (visible si proposition.status === 'pending'), avec footer comme attribut -->
+          
+          <!-- US08 : bouton « Accepter » (visible si proposition.status === 'pending') -->
+          @if (proposition.status === 'pending') {
+            <lc-button footer variant="primary" (click)="openAcceptDialog(proposition)">
+              Accepter
+            </lc-button>
+          }
+
           <!-- US10 : bouton « Refuser » ici (visible si proposition.status === 'pending') -->
+          
         </lc-proposal-card>
       }
     </div>
   }
 
   <!-- US11 : bouton « Annuler la demande » ici (visible si demande.status est 'pending' ou 'proposed') -->
+}
+
+<!-- Modale de confirmation US08 -->
+@if (showConfirmDialog()) {
+  <lc-confirm-dialog
+    title="Confirmer ce trajet ?"
+    [message]="dialogMessage"
+    confirmLabel="Confirmer le trajet"
+    [danger]="false"
+    (confirmed)="confirmAccept()"
+    (cancelled)="cancelAccept()">
+  </lc-confirm-dialog>
 }
