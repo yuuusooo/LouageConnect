@@ -1,10 +1,12 @@
-import { PropositionsComponent } from './features/chauffeur/us09/propositions.component';
 import { Routes } from '@angular/router';
 import { UiDemoComponent } from './features/_demo/ui-demo.component';
 import { authGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
 import { ConnexionComponent } from './features/auth/us02/connexion.component';
 import { AppLayoutComponent } from './features/auth/us02/app-layout.component';
+import { PropositionsComponent } from './features/chauffeur/us09/propositions.component';
+import { ProposerDepartComponent } from './features/chauffeur/us06/proposer-depart.component';
+
 export const routes: Routes = [
   { path: 'demo-ui', component: UiDemoComponent },
 
@@ -32,7 +34,8 @@ export const routes: Routes = [
         data: { role: 'driver' },
         children: [
           // US05, US06, US09, US13 : demandes, demandes/:id/proposer, propositions
-          { path: 'propositions', component: PropositionsComponent }, 
+          { path: 'propositions', component: PropositionsComponent },
+          { path: 'demandes/:id/proposer', component: ProposerDepartComponent },
         ],
       },
       {
