@@ -8,6 +8,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { Router } from '@angular/router';
+import { of, switchMap } from 'rxjs';
 import {
   LcAlertComponent,
   LcButtonComponent,
@@ -17,7 +18,6 @@ import {
   LcSpinnerComponent,
 } from '../../../shared/ui';
 import { Destination, MAX_PASSENGERS, Station } from '../../../core/models';
-import { destinationsOf } from '../../../core/data/reference-data';
 import { Us03PublierDemandeService } from './us03-publier-demande.service';
 
 type Field = 'stationId' | 'destinationId' | 'travelDate' | 'travelTime' | 'passengerCount';
@@ -91,19 +91,34 @@ export class DemandeFormComponent implements OnInit {
     // Destination désactivée tant qu'aucune station n'est choisie (partie 4 du guide).
     this.form.controls.destinationId.disable();
 
-    // Quand la station change : la destination est réinitialisée et limitée à cette station.
+    // Quand la station change : charge les destinations de cette station depuis l'API MySQL.
     this.form.controls.stationId.valueChanges
-      .pipe(takeUntilDestroyed())
-      .subscribe((stationId) => {
-        const destination = this.form.controls.destinationId;
-        destination.reset(null);
-        if (stationId === null) {
-          this.destinations.set([]);
+      .pipe(
+        takeUntilDestroyed(),
+        switchMap((stationId) => {
+          const destination = this.form.controls.destinationId;
+          destination.reset(null);
           destination.disable();
-        } else {
-          this.destinations.set(destinationsOf(stationId));
-          destination.enable();
-        }
+          this.destinations.set([]);
+
+          if (stationId === null) {
+            return of(null);
+          }
+          return this.service.getDestinationsByStation(stationId);
+        })
+      )
+      .subscribe({
+        next: (list) => {
+          if (list !== null) {
+            this.destinations.set(list);
+            this.form.controls.destinationId.enable();
+          }
+        },
+        error: (error: Error) => {
+          this.submitError.set(
+            error?.message || 'Impossible de charger les destinations de cette station.'
+          );
+        },
       });
   }
 
@@ -111,7 +126,7 @@ export class DemandeFormComponent implements OnInit {
     this.load();
   }
 
-  /** Charge les stations (états : chargement, vide, erreur, contenu). */
+  /** Charge les stations depuis l'API MySQL (états : chargement, vide, erreur, contenu). */
   protected load(): void {
     this.state.set('loading');
     this.service.getStations().subscribe({
@@ -150,6 +165,7 @@ export class DemandeFormComponent implements OnInit {
 
     this.service
       .publish({
+        stationId: value.stationId!,
         destinationId: value.destinationId!,
         travelDate: value.travelDate,
         travelTime: value.travelTime,
