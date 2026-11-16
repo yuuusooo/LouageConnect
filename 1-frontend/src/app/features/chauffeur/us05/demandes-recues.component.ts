@@ -10,7 +10,6 @@ import {
 } from '../../../shared/ui';
 import { DriverRoute, TripRequest } from '../../../core/models';
 import { Us05DemandesRecuesService } from './us05-demandes-recues.service';
-
 type ScreenState = 'loading' | 'empty' | 'error' | 'content';
 
 const LOAD_ERROR_FALLBACK = 'Impossible de charger les demandes. Réessayez dans un instant.';
