@@ -7,12 +7,11 @@ import { AppLayoutComponent } from './features/auth/us02/app-layout.component';
 import { DemandeFormComponent } from './features/passager/us03/demande-form.component';
 import { PropositionsComponent } from './features/chauffeur/us09/propositions.component';
 import { ProposerDepartComponent } from './features/chauffeur/us06/proposer-depart.component';
+import { DemandesRecuesComponent } from './features/chauffeur/us05/demandes-recues.component';
 import { ConsulterPropositionsComponent } from './features/passager/us07/consulter-propositions.component';
 
 export const routes: Routes = [
   { path: 'demo-ui', component: UiDemoComponent },
-  { path: 'passager/demandes/nouvelle', loadComponent: () => import('./features/passager/us03/demande-form.component').then(m => m.DemandeFormComponent) },
-  { path: 'chauffeur/demandes', loadComponent: () => import('./features/chauffeur/us05/demandes-recues.component').then(m => m.DemandesRecuesComponent) },
 
   { path: '', pathMatch: 'full', redirectTo: 'connexion' },
   { path: 'connexion', component: ConnexionComponent },
@@ -40,8 +39,9 @@ export const routes: Routes = [
         data: { role: 'driver' },
         children: [
           // US05, US06, US09, US13 : demandes, demandes/:id/proposer, propositions
-          { path: 'propositions', component: PropositionsComponent },
+          { path: 'demandes', component: DemandesRecuesComponent },
           { path: 'demandes/:id/proposer', component: ProposerDepartComponent },
+          { path: 'propositions', component: PropositionsComponent },
         ],
       },
       {
