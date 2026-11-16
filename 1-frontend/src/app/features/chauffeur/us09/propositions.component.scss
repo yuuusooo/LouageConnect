@@ -1,0 +1,12 @@
+lc-page-header { display: block; margin-bottom: var(--lc-s6); }
+
+.confirmed {
+  flex: 1 1 100%;
+  padding: var(--lc-s3) var(--lc-s4);
+  text-align: left;
+  background: var(--lc-st-confirmee-bg);
+  color: var(--lc-st-confirmee-fg);
+  border-radius: var(--lc-r-sm);
+}
+.confirmed__title { margin: 0 0 var(--lc-s1); font: 600 14px/20px var(--lc-font-body); }
+.confirmed__line { margin: 0; font-size: 14px; line-height: 20px; }

@@ -52,7 +52,8 @@ export class ConnexionComponent {
     this.loading.set(true);
     const { email, password } = this.form.getRawValue();
     this.auth.login(email, password).subscribe({
-      next: user => this.router.navigateByUrl(this.auth.homePathFor(user.role)),
+      next: user => this.router.navigateByUrl(this.auth.homePathFor(user.role))
+        .finally(() => this.loading.set(false)),
       error: () => {
         this.loading.set(false);
         this.loginError.set(true);
