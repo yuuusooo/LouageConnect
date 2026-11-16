@@ -1,0 +1,30 @@
+<lc-page-header title="Propositions reçues">
+  <lc-button actions variant="ghost" (click)="back()">Mes demandes</lc-button>
+</lc-page-header>
+
+@if (loading()) {
+  <lc-spinner label="Chargement des propositions" />
+} @else if (error(); as message) {
+  <lc-alert type="error">{{ message }}</lc-alert>
+  <lc-button variant="secondary" (click)="back()">Retour à mes demandes</lc-button>
+} @else if (request(); as demande) {
+  <lc-request-card [request]="demande" />
+
+  @if (proposals().length === 0) {
+    <lc-empty-state
+      title="Aucune proposition pour le moment"
+      text="Le chauffeur qui dessert votre destination peut encore répondre." />
+  } @else {
+    <h2 class="list-title">{{ countLabel() }}</h2>
+    <div class="lc-list lc-list--2col">
+      @for (proposition of proposals(); track proposition.id) {
+        <lc-proposal-card [proposal]="proposition">
+          <!-- US08 : bouton « Accepter » ici (visible si proposition.status === 'pending'), avec footer comme attribut -->
+          <!-- US10 : bouton « Refuser » ici (visible si proposition.status === 'pending') -->
+        </lc-proposal-card>
+      }
+    </div>
+  }
+
+  <!-- US11 : bouton « Annuler la demande » ici (visible si demande.status est 'pending' ou 'proposed') -->
+}
