@@ -40,8 +40,8 @@ export class MesDemandesComponent {
   readonly loading = signal(true);
   readonly failed = signal(false);
 
-  /** Message transmis par US03 : { flash: 'published' }. */
-  readonly published = signal(this.readFlash() === 'published');
+  /** Message transmis par US03 : { flash: 'published' } ou { flash: { type: 'success', text: '...' } }. */
+  readonly published = signal(this.hasSuccessFlash());
 
   readonly state = computed<ViewState>(() => {
     if (this.loading()) return 'loading';
@@ -66,7 +66,7 @@ export class MesDemandesComponent {
       .listForPassenger(user.id, simulate)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: list => {
+        next: (list) => {
           this.requests.set(list);
           this.loading.set(false);
         },
@@ -85,9 +85,11 @@ export class MesDemandesComponent {
     this.router.navigateByUrl(`/passager/demandes/${id}`);
   }
 
-  private readFlash(): string | null {
+  private hasSuccessFlash(): boolean {
     const state = this.router.currentNavigation()?.extras.state ?? history.state;
     const flash = state?.['flash'];
-    return typeof flash === 'string' ? flash : null;
+    if (flash === 'published') return true;
+    if (flash && typeof flash === 'object' && flash['type'] === 'success') return true;
+    return false;
   }
 }

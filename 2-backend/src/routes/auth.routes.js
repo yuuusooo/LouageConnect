@@ -4,6 +4,6 @@ const authController = require('../controllers/auth.controller');
 const router = express.Router();
 
 router.post('/login', authController.login);
-// US01 : router.post('/register', authController.register);
+router.post('/register', authController.register);
 
 module.exports = router;

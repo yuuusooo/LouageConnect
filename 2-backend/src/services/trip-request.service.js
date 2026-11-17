@@ -155,9 +155,38 @@ async function getOpenRequestsForDriver(driverId) {
     requests: requestRows.map(mapTripRequestRow)
   };
 }
+/**
+ * US04 — Suivre mes demandes : demandes du passager connecté,
+ * des plus récentes aux plus anciennes (exploite idx_trip_requests_passenger).
+ */
+async function getTripRequestsForPassenger(passengerId) {
+  const [rows] = await pool.execute(
+    `SELECT
+      tr.id,
+      tr.passenger_id,
+      tr.destination_id,
+      s.name AS station_name,
+      d.name AS destination_name,
+      tr.travel_date,
+      tr.travel_time,
+      tr.passenger_count,
+      tr.status,
+      tr.created_at,
+      tr.updated_at
+    FROM trip_requests tr
+    INNER JOIN destinations d ON d.id = tr.destination_id
+    INNER JOIN stations s ON s.id = d.station_id
+    WHERE tr.passenger_id = ?
+    ORDER BY tr.created_at DESC, tr.id DESC`,
+    [passengerId]
+  );
+
+  return rows.map(mapTripRequestRow);
+}
 
 module.exports = {
   createTripRequest,
   getOpenRequestsForDriver,
+  getTripRequestsForPassenger,
   mapTripRequestRow
 };

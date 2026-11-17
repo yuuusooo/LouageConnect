@@ -141,12 +141,15 @@ export class InscriptionComponent {
       .register({ role, fullName, email, password, destinationId: role === 'driver' ? destinationId ?? undefined : undefined })
       .subscribe({
         next: () => this.router.navigateByUrl('/connexion', { state: { flash: 'registered' } }),
-        error: (err: unknown) => {
+                error: (err: unknown) => {
           this.loading.set(false);
+          const code = err instanceof Error ? err.message : 'network';
           this.submitError.set(
-            err instanceof Error && err.message === 'email-exists'
+            code === 'email-exists'
               ? 'Un compte existe déjà avec cette adresse e-mail.'
-              : 'Votre compte n’a pas pu être créé. Vérifiez vos informations et réessayez.',
+              : code !== 'network'
+                ? code
+                : 'Votre compte n’a pas pu être créé. Vérifiez vos informations et réessayez.',
           );
         },
       });
