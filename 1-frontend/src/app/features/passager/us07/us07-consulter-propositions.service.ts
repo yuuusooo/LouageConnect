@@ -1,10 +1,8 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient, HttpErrorResponse, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Observable, catchError, map, throwError } from 'rxjs';
 import { Proposal, TripRequest } from '../../../core/models';
-import { AuthService } from '../../../core/services/auth.service';
-
-const API_URL = 'http://localhost:3000/api';
+import { API_CONFIG } from '../../../core/config/api.config';
 
 interface ProposalsResponse {
   request: TripRequest;
@@ -20,15 +18,15 @@ const toError = (err: HttpErrorResponse) =>
   ));
 
 /**
- * Accès aux données de l'US07 via l'API (GET /api/trip-requests/:id/proposals).
- * Mêmes noms de méthodes et mêmes types de retour qu'avec les données de test.
+ * Accès aux données de l'US07 via l'API (GET /trip-requests/:id/proposals).
+ * Le jeton de connexion est ajouté par authInterceptor ; le backend vérifie
+ * que la demande appartient bien au passager connecté.
  */
 @Injectable({ providedIn: 'root' })
 export class Us07ConsulterPropositionsService {
   private readonly http = inject(HttpClient);
-  private readonly auth = inject(AuthService);
 
-  /** Demande du passager connecté. Le backend refuse celle d'un autre passager. */
+  /** Demande du passager connecté. */
   getRequest(id: number): Observable<TripRequest> {
     return this.fetch(id).pipe(map(r => r.request));
   }
@@ -39,12 +37,9 @@ export class Us07ConsulterPropositionsService {
   }
 
   // Un seul appel à l'API pour les deux méthodes.
-  // Authorization: Bearer <id> est accepté par le backend en attendant le vrai jeton d'US02.
   private fetch(id: number): Observable<ProposalsResponse> {
-    const user = this.auth.currentUser();
-    const headers = new HttpHeaders({ Authorization: `Bearer ${user?.id ?? ''}` });
     return this.http
-      .get<ProposalsResponse>(`${API_URL}/trip-requests/${id}/proposals`, { headers })
+      .get<ProposalsResponse>(`${API_CONFIG.baseUrl}/trip-requests/${id}/proposals`)
       .pipe(catchError(toError));
   }
 }
