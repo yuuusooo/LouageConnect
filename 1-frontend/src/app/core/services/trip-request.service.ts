@@ -1,47 +1,39 @@
-import { Injectable, signal } from '@angular/core';
-import { Observable, of, switchMap, throwError, timer } from 'rxjs';
-import { TRIP_REQUESTS_TEST } from '../data/test-data';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable, map, throwError, timer, switchMap } from 'rxjs';
+import { API_CONFIG } from '../config/api.config';
 import { TripRequest } from '../models';
+import { AuthService } from './auth.service';
 
 /** Simulations disponibles pour tester les états de l'écran (paramètre d'URL ?etat=). */
 export type TripRequestSimulation = 'vide' | 'erreur';
 
-/**
- * Store en mémoire des demandes de trajet, partagé entre les US (US03 ajoute, US04 lit).
- * Simule l'API : à remplacer par des appels HTTP sans changer les signatures publiques.
- * Les données sont perdues au rechargement de la page.
- */
+interface ListMineResponse {
+  data: TripRequest[];
+}
+
 @Injectable({ providedIn: 'root' })
 export class TripRequestService {
-  private readonly store = signal<TripRequest[]>(TRIP_REQUESTS_TEST.map(r => ({ ...r })));
+  private readonly http = inject(HttpClient);
+  private readonly auth = inject(AuthService);
+  private readonly apiUrl = API_CONFIG.baseUrl;
 
-  /** Demandes du passager, des plus récentes aux plus anciennes (createdAt, puis id décroissant). */
+  /** Demandes du passager connecté depuis l'API MySQL (GET /api/trip-requests/mine). */
   listForPassenger(passengerId: number, simulate?: TripRequestSimulation): Observable<TripRequest[]> {
-    return timer(400).pipe(
-      switchMap(() => {
-        if (simulate === 'erreur') return throwError(() => new Error('simulated-error'));
-        const mine =
-          simulate === 'vide' ? [] : this.store().filter(r => r.passengerId === passengerId);
-        return of(
-          mine
-            .map(r => ({ ...r }))
-            .sort((a, b) => (b.createdAt ?? '').localeCompare(a.createdAt ?? '') || b.id - a.id),
-        );
-      }),
-    );
-  }
+    if (simulate === 'erreur') {
+      return timer(300).pipe(switchMap(() => throwError(() => new Error('simulated-error'))));
+    }
+    if (simulate === 'vide') {
+      return timer(300).pipe(map(() => []));
+    }
 
-  /** Ajoute une demande « En attente » (utilisé par US03). */
-  add(data: Omit<TripRequest, 'id' | 'status' | 'createdAt' | 'updatedAt'>): TripRequest {
-    const now = new Date().toISOString();
-    const created: TripRequest = {
-      ...data,
-      id: this.store().reduce((max, r) => Math.max(max, r.id), 0) + 1,
-      status: 'pending',
-      createdAt: now,
-      updatedAt: now,
-    };
-    this.store.update(list => [...list, created]);
-    return created;
+    const activeId = this.auth.currentUser()?.id ?? passengerId;
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${activeId}`,
+    });
+
+    return this.http
+      .get<ListMineResponse>(`${this.apiUrl}/trip-requests/mine`, { headers })
+      .pipe(map((res) => res.data ?? []));
   }
 }
