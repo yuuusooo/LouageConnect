@@ -182,10 +182,65 @@ async function getProposalsForPassengerRequest(passengerId, tripRequestId) {
     proposals: proposalRows.map(mapProposalRow)
   };
 }
+/**
+ * US09 — Suivre ses propositions et confirmations (Chauffeur connecté).
+ * Renvoie chaque proposition du chauffeur avec la demande de trajet associée
+ * sous la forme { proposal, request } attendue par le frontend.
+ */
+async function getProposalsForDriver(driverId) {
+  const [rows] = await pool.execute(
+    `SELECT
+       p.id,
+       p.trip_request_id,
+       p.driver_id,
+       u.full_name AS driver_name,
+       p.departure_time,
+       p.available_seats,
+       p.status,
+       p.created_at,
+       p.updated_at,
+       tr.id AS req_id,
+       tr.passenger_id AS req_passenger_id,
+       tr.destination_id AS req_destination_id,
+       s.name AS req_station_name,
+       d.name AS req_destination_name,
+       tr.travel_date AS req_travel_date,
+       tr.travel_time AS req_travel_time,
+       tr.passenger_count AS req_passenger_count,
+       tr.status AS req_status,
+       tr.created_at AS req_created_at,
+       tr.updated_at AS req_updated_at
+     FROM proposals p
+     INNER JOIN users u ON u.id = p.driver_id
+     INNER JOIN trip_requests tr ON tr.id = p.trip_request_id
+     INNER JOIN destinations d ON d.id = tr.destination_id
+     INNER JOIN stations s ON s.id = d.station_id
+     WHERE p.driver_id = ?
+     ORDER BY p.created_at DESC, p.id DESC`,
+    [driverId]
+  );
 
+  return rows.map((row) => ({
+    proposal: mapProposalRow(row),
+    request: mapTripRequestRow({
+      id: row.req_id,
+      passenger_id: row.req_passenger_id,
+      destination_id: row.req_destination_id,
+      station_name: row.req_station_name,
+      destination_name: row.req_destination_name,
+      travel_date: row.req_travel_date,
+      travel_time: row.req_travel_time,
+      passenger_count: row.req_passenger_count,
+      status: row.req_status,
+      created_at: row.req_created_at,
+      updated_at: row.req_updated_at
+    })
+  }));
+}
 module.exports = {
   getTripRequestForUser,
   createProposal,
   getProposalsForPassengerRequest,
+  getProposalsForDriver,
   mapProposalRow
 };

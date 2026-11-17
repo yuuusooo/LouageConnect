@@ -111,12 +111,21 @@ const accept = async (req, res, next) => {
   }
 };
 
-// ==========================================
-// EXPORTS (Toutes les fonctions)
-// ==========================================
+// US09 — Suivre mes propositions et confirmations (Chauffeur uniquement)
+async function listForDriver(req, res, next) {
+  try {
+    const items = await proposalService.getProposalsForDriver(req.user.id);
+    return res.status(200).json(items);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+// EXPORTS (Un unique export global propre)
 module.exports = { 
   getRequestById, 
   create, 
   listForRequest, 
-  accept 
+  accept, 
+  listForDriver 
 };

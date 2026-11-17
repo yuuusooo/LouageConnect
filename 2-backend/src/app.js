@@ -30,6 +30,10 @@ app.get('/api/health', (req, res) => {
 // Routes métier
 app.use('/api/auth', authRoutes);
 app.use('/api', referenceRoutes);
+
+// US09 — Propositions du chauffeur connecté (placé avant les routes paramétrées /:id)
+app.get('/api/proposals/mine', authenticate, requireRole('driver'), proposalController.listForDriver);
+
 app.use('/api/trip-requests', tripRequestRoutes);
 app.use('/api/trip-requests', proposalRoutes);
 app.use('/api/proposals', proposalRoutes); // <-- Ajoutez cette ligne
