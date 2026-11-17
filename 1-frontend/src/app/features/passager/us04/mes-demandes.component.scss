@@ -1,0 +1,10 @@
+.mes-demandes__body {
+  margin-top: var(--lc-s6);
+  display: grid;
+  gap: var(--lc-s4);
+}
+
+.mes-demandes__retry {
+  display: flex;
+  justify-content: flex-start;
+}
