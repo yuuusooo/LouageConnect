@@ -1,10 +1,31 @@
 const { pool } = require('../config/db');
-const ApiError = require('../utils/ApiError'); // On importe son gestionnaire d'erreur
+const ApiError = require('../utils/ApiError');
+const proposalService = require('../services/proposal.service');
 
-// US08 - Accepter une proposition
+// ==========================================
+// US07 (Consulter les propositions)
+// ==========================================
+async function listForRequest(req, res, next) {
+  try {
+    if (!/^\d+$/.test(req.params.id)) {
+      throw new ApiError(400, 'Identifiant de demande invalide.');
+    }
+    const result = await proposalService.getProposalsForPassengerRequest(
+      req.user.id,
+      Number(req.params.id)
+    );
+    return res.status(200).json(result);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+// ==========================================
+// US08 (Accepter une proposition)
+// ==========================================
 exports.accept = async (req, res, next) => {
   const proposalId = req.params.id;
-  const userId = req.user.id; // Vient de son middleware authenticate
+  const userId = req.user.id;
 
   try {
     // 1. Vérifier que la proposition est en attente et appartient à une demande de CE passager
@@ -40,6 +61,14 @@ exports.accept = async (req, res, next) => {
     });
 
   } catch (error) {
-    return next(error); // Laisse son error.middleware.js gérer l'erreur
+    return next(error);
   }
+};
+
+// ==========================================
+// EXPORTS (Les deux fonctions)
+// ==========================================
+module.exports = { 
+  listForRequest, 
+  accept 
 };

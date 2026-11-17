@@ -1,12 +1,13 @@
 const express = require('express');
 const referenceRoutes = require('./routes/reference.routes');
 const tripRequestRoutes = require('./routes/trip-request.routes');
-const { notFoundHandler, errorHandler } = require('./middlewares/error.middleware');
 const proposalRoutes = require('./routes/proposal.routes');
+const authRoutes = require('./routes/auth.routes'); // <-- LIGNE MANQUANTE
+const { notFoundHandler, errorHandler } = require('./middlewares/error.middleware');
 
 const app = express();
 
-// Middleware CORS natif (remplace le package externe `cors`)
+// Middleware CORS natif
 app.use((req, res, next) => {
   const allowedOrigin = process.env.CORS_ORIGIN || 'http://localhost:4200';
   res.header('Access-Control-Allow-Origin', allowedOrigin);
@@ -21,19 +22,18 @@ app.use((req, res, next) => {
 
 app.use(express.json());
 
-// Route de vérification rapide de l'état de l'API
+// Route de vérification rapide
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'ok', service: 'LouageConnect API' });
 });
 
-// Routes métier (Référentiel stations/destinations + US03 + préparation US05)
+// Routes métier
+app.use('/api/auth', authRoutes);
 app.use('/api', referenceRoutes);
 app.use('/api/trip-requests', tripRequestRoutes);
+app.use('/api/proposals', proposalRoutes); // <-- TA LIGNE MANQUANTE
 
-// Routes pour les propositions (US08 : Accepter une proposition)
-app.use('/api/proposals', proposalRoutes);
-
-// Gestion des routes inexistantes et des erreurs centralisées
+// Gestion des erreurs
 app.use(notFoundHandler);
 app.use(errorHandler);
 

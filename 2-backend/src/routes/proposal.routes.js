@@ -4,11 +4,20 @@ const { authenticate, requireRole } = require('../middlewares/auth.middleware');
 
 const router = express.Router();
 
+// US08 — Accepter une proposition (Passager uniquement)
 router.post(
   '/:id/accept',
   authenticate,
   requireRole('passenger'),
   proposalController.accept
+); 
+
+// US07 — Propositions reçues pour une demande (Passager uniquement)
+router.get(
+  '/:id/proposals',
+  authenticate,
+  requireRole('passenger'),
+  proposalController.listForRequest
 );
 
 module.exports = router;

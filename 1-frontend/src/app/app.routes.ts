@@ -7,15 +7,19 @@ import { AppLayoutComponent } from './features/auth/us02/app-layout.component';
 import { DemandeFormComponent } from './features/passager/us03/demande-form.component';
 import { PropositionsComponent } from './features/chauffeur/us09/propositions.component';
 import { ProposerDepartComponent } from './features/chauffeur/us06/proposer-depart.component';
+import { MesDemandesComponent } from './features/passager/us04/mes-demandes.component';
+import { InscriptionComponent } from './features/auth/Us01/inscription.component';
 import { DemandesRecuesComponent } from './features/chauffeur/us05/demandes-recues.component';
 import { ConsulterPropositionsComponent } from './features/passager/us07/consulter-propositions.component';
+
 
 export const routes: Routes = [
   { path: 'demo-ui', component: UiDemoComponent },
 
   { path: '', pathMatch: 'full', redirectTo: 'connexion' },
   { path: 'connexion', component: ConnexionComponent },
-  // US01 : { path: 'inscription', component: ... },
+  { path: 'inscription', component: InscriptionComponent },
+  { path: 'demandes', component: MesDemandesComponent },
 
   // Pages connectées : en-tête + navigation. Chaque rôle a son parent protégé.
   {
@@ -29,6 +33,7 @@ export const routes: Routes = [
         data: { role: 'passenger' },
         children: [
           // US03, US04, US07, US08, US10, US11 : demandes, demandes/nouvelle, demandes/:id
+          { path: 'demandes', component: MesDemandesComponent },
           { path: 'demandes/nouvelle', component: DemandeFormComponent },
           { path: 'demandes/:id', component: ConsulterPropositionsComponent },
         ],
