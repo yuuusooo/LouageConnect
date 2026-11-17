@@ -1,0 +1,32 @@
+.inscription__role {
+  margin: 0 0 var(--lc-s4);
+  padding: 0;
+  border: 0;
+  min-width: 0;
+
+  legend {
+    padding: 0;
+    margin-bottom: var(--lc-s2);
+    font: 600 14px/20px var(--lc-font-body);
+    color: var(--lc-text);
+  }
+}
+
+.inscription__error {
+  margin: var(--lc-s2) 0 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--lc-danger);
+}
+
+.inscription__route {
+  margin-bottom: var(--lc-s4);
+  padding-top: var(--lc-s4);
+  border-top: 1px solid var(--lc-line);
+
+  h3 { margin-bottom: var(--lc-s4); }
+}
+
+lc-alert { display: block; margin-bottom: var(--lc-s4); }
+
+a { color: var(--lc-primary); }
