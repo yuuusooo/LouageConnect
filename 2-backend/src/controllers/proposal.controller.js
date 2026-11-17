@@ -23,7 +23,7 @@ async function listForRequest(req, res, next) {
 // ==========================================
 // US08 (Accepter une proposition)
 // ==========================================
-exports.accept = async (req, res, next) => {
+const accept = async (req, res, next) => {  // <-- J'ai enlevé "exports." ici
   const proposalId = req.params.id;
   const userId = req.user.id;
 
