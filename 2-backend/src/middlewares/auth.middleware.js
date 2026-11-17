@@ -1,36 +1,34 @@
+const jwt = require('jsonwebtoken');
 const { pool } = require('../config/db');
 const ApiError = require('../utils/ApiError');
 
 /**
  * Middleware d'authentification.
  *
- * INTÉGRATION US02 (Connexion) :
- * Lorsque le module US02 sera livré avec jsonwebtoken :
- * 1. Installer `jsonwebtoken` (`npm install jsonwebtoken`).
- * 2. Remplacer l'extraction de `userId` ci-dessous par :
- *    const decoded = jwt.verify(token, process.env.JWT_SECRET);
- *    const userId = decoded.id;
- * 3. Passer `AUTH_MODE=production` dans `.env`.
- *
- * MODE TEST LOCAL (AUTH_MODE=dev) :
- * Accepte `Authorization: Bearer <userId>` ou le header `x-user-id: <userId>`
- * et vérifie l'existence réelle de l'utilisateur dans la table `users`.
+ * Production : jeton JWT émis par POST /api/auth/login (« Authorization: Bearer <jeton> »).
+ * Mode test local (AUTH_MODE différent de « production ») : accepte aussi
+ * `Authorization: Bearer <userId>` ou le header `x-user-id: <userId>`.
+ * Dans tous les cas, l'existence réelle de l'utilisateur est vérifiée dans la table `users`.
  */
 async function authenticate(req, res, next) {
   try {
+    const isProduction = process.env.AUTH_MODE === 'production';
     const authHeader = req.headers.authorization;
     const devHeader = req.headers['x-user-id'];
     let userId = null;
 
     if (authHeader && authHeader.startsWith('Bearer ')) {
       const token = authHeader.slice(7).trim();
-      if (/^\d+$/.test(token)) {
+      if (!isProduction && /^\d+$/.test(token)) {
         userId = Number(token);
       } else {
-        // Point d'extension exact pour jwt.verify(token, process.env.JWT_SECRET) de US02
-        return next(new ApiError(401, 'Jeton d\'authentification invalide ou expiré.'));
+        try {
+          userId = jwt.verify(token, process.env.JWT_SECRET).id;
+        } catch {
+          return next(new ApiError(401, "Jeton d'authentification invalide ou expiré."));
+        }
       }
-    } else if (process.env.AUTH_MODE !== 'production' && devHeader && /^\d+$/.test(String(devHeader).trim())) {
+    } else if (!isProduction && devHeader && /^\d+$/.test(String(devHeader).trim())) {
       userId = Number(String(devHeader).trim());
     }
 

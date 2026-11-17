@@ -3,7 +3,7 @@ const referenceRoutes = require('./routes/reference.routes');
 const tripRequestRoutes = require('./routes/trip-request.routes');
 const proposalRoutes = require('./routes/proposal.routes');
 const { notFoundHandler, errorHandler } = require('./middlewares/error.middleware');
-
+const authRoutes = require('./routes/auth.routes');
 const app = express();
 
 // Middleware CORS natif (remplace le package externe `cors`)
@@ -25,7 +25,7 @@ app.use(express.json());
 app.get('/api/health', (req, res) => {
   res.status(200).json({ status: 'ok', service: 'LouageConnect API' });
 });
-
+app.use('/api/auth', authRoutes);
 // Routes métier (Référentiel stations/destinations + US03 + préparation US05)
 app.use('/api', referenceRoutes);
 app.use('/api/trip-requests', tripRequestRoutes);

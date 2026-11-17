@@ -3,10 +3,11 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "start": "node --env-file=.env index.js",
-    "dev": "node --env-file=.env --watch index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
+  "start": "node --env-file=.env src/server.js",
+  "dev": "node --env-file=.env --watch src/server.js",
+  "seed": "node --env-file=.env scripts/seed-test-users.js",
+  "test": "echo \"Error: no test specified\" && exit 1"
+},
   "keywords": [],
   "author": "",
   "license": "ISC",
