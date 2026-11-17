@@ -2,7 +2,9 @@ const express = require('express');
 const referenceRoutes = require('./routes/reference.routes');
 const tripRequestRoutes = require('./routes/trip-request.routes');
 const proposalRoutes = require('./routes/proposal.routes');
-const authRoutes = require('./routes/auth.routes'); // <-- LIGNE MANQUANTE
+const authRoutes = require('./routes/auth.routes');
+const { authenticate, requireRole } = require('./middlewares/auth.middleware');
+const proposalController = require('./controllers/proposal.controller');
 const { notFoundHandler, errorHandler } = require('./middlewares/error.middleware');
 
 const app = express();
@@ -36,7 +38,7 @@ app.get('/api/proposals/mine', authenticate, requireRole('driver'), proposalCont
 
 app.use('/api/trip-requests', tripRequestRoutes);
 app.use('/api/trip-requests', proposalRoutes);
-app.use('/api/proposals', proposalRoutes); // <-- Ajoutez cette ligne
+app.use('/api/proposals', proposalRoutes);
 
 // Gestion des erreurs
 app.use(notFoundHandler);
