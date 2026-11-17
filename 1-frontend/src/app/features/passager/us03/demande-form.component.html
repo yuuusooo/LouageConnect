@@ -1,0 +1,106 @@
+<div class="lc-page demande-form">
+  <lc-page-header title="Nouvelle demande de trajet"></lc-page-header>
+
+  @switch (state()) {
+    @case ('loading') {
+      <lc-spinner label="Chargement des stations"></lc-spinner>
+    }
+
+    @case ('error') {
+      <div class="demande-form__feedback">
+        <lc-alert type="error">
+          Impossible de charger les stations. Vérifiez votre connexion puis réessayez.
+        </lc-alert>
+        <lc-button variant="secondary" (click)="load()">Réessayer</lc-button>
+      </div>
+    }
+
+    @case ('empty') {
+      <lc-empty-state
+        title="Aucune station disponible"
+        text="Le formulaire sera disponible dès que les stations de départ seront chargées."
+      >
+        <lc-button action variant="secondary" (click)="cancel()">Retour à mes demandes</lc-button>
+      </lc-empty-state>
+    }
+
+    @case ('content') {
+      <form class="demande-form__card" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+        <div class="demande-form__fields">
+          <lc-field label="Station de départ" [error]="errorOf('stationId')">
+            <select
+              id="demande-station"
+              formControlName="stationId"
+              [attr.aria-invalid]="ariaInvalid('stationId')"
+            >
+              <option [ngValue]="null" disabled>Choisir une station</option>
+              @for (station of stations(); track station.id) {
+                <option [ngValue]="station.id">{{ station.name }}</option>
+              }
+            </select>
+          </lc-field>
+
+          <lc-field label="Destination" [error]="errorOf('destinationId')">
+            <select
+              id="demande-destination"
+              formControlName="destinationId"
+              [attr.aria-invalid]="ariaInvalid('destinationId')"
+            >
+              <option [ngValue]="null" disabled>Choisir une destination</option>
+              @for (destination of destinations(); track destination.id) {
+                <option [ngValue]="destination.id">{{ destination.name }}</option>
+              }
+            </select>
+          </lc-field>
+
+          <lc-field label="Date" [error]="errorOf('travelDate')">
+            <input
+              id="demande-date"
+              type="date"
+              formControlName="travelDate"
+              [attr.min]="today"
+              [attr.aria-invalid]="ariaInvalid('travelDate')"
+            />
+          </lc-field>
+
+          <lc-field label="Heure souhaitée" [error]="errorOf('travelTime')">
+            <input
+              id="demande-heure"
+              type="time"
+              formControlName="travelTime"
+              [attr.aria-invalid]="ariaInvalid('travelTime')"
+            />
+          </lc-field>
+
+          <lc-field label="Nombre de passagers" [error]="errorOf('passengerCount')">
+            <input
+              id="demande-passagers"
+              type="number"
+              inputmode="numeric"
+              step="1"
+              formControlName="passengerCount"
+              [attr.min]="1"
+              [attr.max]="maxPassengers"
+              [attr.aria-invalid]="ariaInvalid('passengerCount')"
+            />
+          </lc-field>
+        </div>
+
+        @if (submitError(); as message) {
+          <div class="demande-form__alert">
+            <lc-alert type="error">{{ message }}</lc-alert>
+          </div>
+        }
+
+        <div class="demande-form__actions">
+          <lc-button type="submit" variant="primary" [loading]="submitting()">
+            Publier la demande
+          </lc-button>
+          <lc-button variant="ghost" [disabled]="submitting()" (click)="cancel()">
+            Annuler
+          </lc-button>
+        </div>
+      </form>
+    }
+  }
+</div>

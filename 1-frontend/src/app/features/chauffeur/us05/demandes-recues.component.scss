@@ -1,0 +1,15 @@
+:host {
+  display: block;
+}
+
+.demandes-recues__subtitle {
+  margin: 0 0 var(--lc-s6);
+  color: var(--lc-muted);
+}
+
+.demandes-recues__feedback {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--lc-s3);
+}

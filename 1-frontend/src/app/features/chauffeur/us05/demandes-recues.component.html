@@ -1,0 +1,38 @@
+<div class="lc-page demandes-recues">
+  <lc-page-header title="Demandes reçues"></lc-page-header>
+
+  @if (driverRoute(); as route) {
+    <p class="demandes-recues__subtitle">
+      Demandes vers {{ route.destinationName }}, depuis {{ route.stationName }}
+    </p>
+  }
+
+  @switch (state()) {
+    @case ('loading') {
+      <lc-spinner label="Chargement des demandes"></lc-spinner>
+    }
+
+    @case ('error') {
+      <div class="demandes-recues__feedback">
+        <lc-alert type="error">{{ errorMessage() }}</lc-alert>
+        <lc-button variant="secondary" (click)="load()">Réessayer</lc-button>
+      </div>
+    }
+
+    @case ('empty') {
+      <lc-empty-state title="Aucune demande pour votre trajet" [text]="emptyText()"></lc-empty-state>
+    }
+
+    @case ('content') {
+      <div class="lc-list lc-list--2col" role="list">
+        @for (request of requests(); track request.id) {
+          <lc-request-card [request]="request" role="listitem">
+            <lc-button footer variant="primary" (click)="propose(request)">
+              Proposer un départ
+            </lc-button>
+          </lc-request-card>
+        }
+      </div>
+    }
+  }
+</div>
