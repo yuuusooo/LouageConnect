@@ -3,17 +3,19 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-  "start": "node --env-file=.env src/server.js",
-  "dev": "node --env-file=.env --watch src/server.js",
-  "seed": "node --env-file=.env scripts/seed-test-users.js",
-  "test": "echo \"Error: no test specified\" && exit 1"
-},
+    "start": "node --env-file=.env src/server.js",
+    "dev": "node --env-file=.env --watch src/server.js",
+    "seed": "node --env-file=.env scripts/seed-test-users.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
     "mysql2": "^3.24.6"
   }
 }

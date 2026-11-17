@@ -26,8 +26,18 @@ async function listForDriver(req, res, next) {
     return next(error);
   }
 }
+// US04 — Suivre mes demandes (passager connecté uniquement)
+async function listMine(req, res, next) {
+  try {
+    const requests = await tripRequestService.getTripRequestsForPassenger(req.user.id);
+    return res.status(200).json({ data: requests });
+  } catch (error) {
+    return next(error);
+  }
+}
 
 module.exports = {
   create,
-  listForDriver
+  listForDriver,
+  listMine
 };
