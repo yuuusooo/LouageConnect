@@ -1,31 +1,26 @@
-import { Injectable } from '@angular/core';
-import { Observable, timer, mergeMap } from 'rxjs';
-import { PROPOSALS_TEST, TRIP_REQUESTS_TEST } from '../../../core/data/test-data';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class Us08AccepterPropositionService {
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = 'http://localhost:3000/api';
 
-  accepterProposition(proposalId: number, requestId: number): Observable<boolean> {
-    // 1. Trouver la demande et la passer en "Confirmée"
-    const request = TRIP_REQUESTS_TEST.find(r => r.id === requestId);
-    if (request) {
-      request.status = 'confirmed';
+  accepterProposition(proposalId: number, requestId: number): Observable<any> {
+    // On récupère l'utilisateur connecté depuis le sessionStorage
+    const rawUser = sessionStorage.getItem('lc_user');
+    let userId = '';
+    if (rawUser) {
+      userId = JSON.parse(rawUser).id;
     }
 
-    // 2. Parcourir toutes les propositions de cette demande
-    PROPOSALS_TEST.forEach(p => {
-      if (p.tripRequestId === requestId) {
-        if (p.id === proposalId) {
-          // C'est la proposition choisie -> Acceptée
-          p.status = 'accepted';
-        } else {
-          // Les autres -> Non retenues (Plus disponible)
-          p.status = 'not_selected';
-        }
-      }
+    // On prépare le header attendu par le middleware de Rayen
+    const headers = new HttpHeaders({
+      'x-user-id': String(userId)
     });
 
-    // 3. On simule un délai réseau de 300ms et on renvoie true (succès)
-    return timer(300).pipe(mergeMap(() => [true]));
+    // On envoie la requête POST au backend
+    return this.http.post(`${this.apiUrl}/proposals/${proposalId}/accept`, {}, { headers });
   }
 }
