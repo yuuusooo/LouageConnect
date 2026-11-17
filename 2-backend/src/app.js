@@ -1,6 +1,7 @@
 const express = require('express');
 const referenceRoutes = require('./routes/reference.routes');
 const tripRequestRoutes = require('./routes/trip-request.routes');
+const proposalRoutes = require('./routes/proposal.routes');
 const { notFoundHandler, errorHandler } = require('./middlewares/error.middleware');
 
 const app = express();
@@ -28,6 +29,7 @@ app.get('/api/health', (req, res) => {
 // Routes métier (Référentiel stations/destinations + US03 + préparation US05)
 app.use('/api', referenceRoutes);
 app.use('/api/trip-requests', tripRequestRoutes);
+app.use('/api/trip-requests', proposalRoutes);
 
 // Gestion des routes inexistantes et des erreurs centralisées
 app.use(notFoundHandler);
