@@ -1,0 +1,48 @@
+<div class="lc-page">
+  <lc-page-header title="Mes demandes">
+    @if (state() !== 'empty') {
+      <lc-button actions variant="primary" (click)="newRequest()">Nouvelle demande</lc-button>
+    }
+  </lc-page-header>
+
+  <div class="mes-demandes__body" aria-live="polite">
+    @if (published()) {
+      <lc-alert type="success">
+        Votre demande est publiée. Les chauffeurs peuvent vous proposer un départ.
+      </lc-alert>
+    }
+
+    @switch (state()) {
+      @case ('loading') {
+        <lc-spinner label="Chargement de vos demandes" />
+      }
+      @case ('error') {
+        <lc-alert type="error">
+          Impossible de charger vos demandes. Vérifiez votre connexion puis réessayez.
+        </lc-alert>
+        <div class="mes-demandes__retry">
+          <lc-button variant="secondary" (click)="load()">Réessayer</lc-button>
+        </div>
+      }
+      @case ('empty') {
+        <lc-empty-state
+          title="Aucune demande pour le moment"
+          text="Publiez votre première demande pour recevoir des propositions de départ."
+        >
+          <lc-button action variant="primary" (click)="newRequest()">Nouvelle demande</lc-button>
+        </lc-empty-state>
+      }
+      @case ('content') {
+        <div class="lc-list lc-list--2col">
+          @for (request of requests(); track request.id) {
+            <lc-request-card [request]="request">
+              <lc-button footer variant="secondary" (click)="viewProposals(request.id)">
+                Voir les propositions
+              </lc-button>
+            </lc-request-card>
+          }
+        </div>
+      }
+    }
+  </div>
+</div>
