@@ -7,13 +7,10 @@ import { AppLayoutComponent } from './features/auth/us02/app-layout.component';
 import { DemandeFormComponent } from './features/passager/us03/demande-form.component';
 import { PropositionsComponent } from './features/chauffeur/us09/propositions.component';
 import { ProposerDepartComponent } from './features/chauffeur/us06/proposer-depart.component';
-<<<<<<< HEAD
 import { InscriptionComponent } from './features/auth/Us01/inscription.component';
-=======
 import { DemandesRecuesComponent } from './features/chauffeur/us05/demandes-recues.component';
 import { ConsulterPropositionsComponent } from './features/passager/us07/consulter-propositions.component';
 
->>>>>>> bd037736f5fd0249f5be01964a5b5a7af8834fb4
 export const routes: Routes = [
   { path: 'demo-ui', component: UiDemoComponent },
 
