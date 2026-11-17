@@ -31,7 +31,8 @@ app.get('/api/health', (req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api', referenceRoutes);
 app.use('/api/trip-requests', tripRequestRoutes);
-app.use('/api/proposals', proposalRoutes); // <-- TA LIGNE MANQUANTE
+app.use('/api/trip-requests', proposalRoutes);
+app.use('/api/proposals', proposalRoutes); // <-- Ajoutez cette ligne
 
 // Gestion des erreurs
 app.use(notFoundHandler);
