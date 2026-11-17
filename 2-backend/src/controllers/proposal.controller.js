@@ -65,4 +65,14 @@ async function listForRequest(req, res, next) {
   }
 }
 
-module.exports = { getRequestById, create, listForRequest };
+// US09 — Suivre mes propositions et confirmations (Chauffeur uniquement)
+async function listForDriver(req, res, next) {
+  try {
+    const items = await proposalService.getProposalsForDriver(req.user.id);
+    return res.status(200).json(items);
+  } catch (error) {
+    return next(error);
+  }
+}
+
+module.exports = { getRequestById, create, listForRequest, listForDriver };
