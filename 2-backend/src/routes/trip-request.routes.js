@@ -21,5 +21,11 @@ router.get(
   requireRole('driver'),
   tripRequestController.listForDriver
 );
-
+// US04 — Suivre mes demandes (Passager uniquement)
+router.get(
+  '/mine',
+  authenticate,
+  requireRole('passenger'),
+  tripRequestController.listMine
+);
 module.exports = router;

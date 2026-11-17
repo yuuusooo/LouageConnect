@@ -3,6 +3,8 @@ const jwt = require('jsonwebtoken');
 const { pool } = require('../config/db');
 const ApiError = require('../utils/ApiError');
 
+const DUPLICATE_EMAIL_MESSAGE = 'Un compte existe déjà avec cette adresse e-mail.';
+
 const SQL_USER_BY_EMAIL = `
   SELECT u.id, u.full_name, u.email, u.password_hash, u.role,
          d.id AS destination_id, d.name AS destination_name,
@@ -42,4 +44,66 @@ async function login(email, password) {
   return { token, user: toUser(row) };
 }
 
-module.exports = { login };
+/**
+ * US01 : crée un compte passager ou chauffeur.
+ * Les données arrivent déjà validées et normalisées par le contrôleur.
+ * users + driver_routes sont insérés dans une seule transaction.
+ */
+async function register({ role, fullName, email, password, destinationId }) {
+  const passwordHash = await bcrypt.hash(password, 10);
+  const connection = await pool.getConnection();
+
+  try {
+    await connection.beginTransaction();
+
+    if (role === 'driver') {
+      const [destinations] = await connection.execute(
+        'SELECT id FROM destinations WHERE id = ?',
+        [destinationId]
+      );
+      if (destinations.length === 0) {
+        throw new ApiError(400, 'Choisissez votre destination.');
+      }
+    }
+
+    const [existing] = await connection.execute(
+      'SELECT id FROM users WHERE email = ? LIMIT 1',
+      [email]
+    );
+    if (existing.length > 0) {
+      throw new ApiError(409, DUPLICATE_EMAIL_MESSAGE);
+    }
+
+    const [result] = await connection.execute(
+      'INSERT INTO users (full_name, email, password_hash, role) VALUES (?, ?, ?, ?)',
+      [fullName, email, passwordHash, role]
+    );
+
+    if (role === 'driver') {
+      await connection.execute(
+        'INSERT INTO driver_routes (driver_id, destination_id) VALUES (?, ?)',
+        [result.insertId, destinationId]
+      );
+    }
+
+    await connection.commit();
+
+    const [rows] = await connection.execute(SQL_USER_BY_EMAIL, [email]);
+    return toUser(rows[0]);
+  } catch (error) {
+    try {
+      await connection.rollback();
+    } catch (rollbackError) {
+      console.error('[Rollback]', rollbackError);
+    }
+    // Deux inscriptions simultanées avec le même e-mail : l'index UNIQUE tranche
+    if (error && error.code === 'ER_DUP_ENTRY') {
+      throw new ApiError(409, DUPLICATE_EMAIL_MESSAGE);
+    }
+    throw error;
+  } finally {
+    connection.release();
+  }
+}
+
+module.exports = { login, register };
