@@ -5,13 +5,13 @@ import { roleGuard } from './core/guards/role.guard';
 import { ConnexionComponent } from './features/auth/us02/connexion.component';
 import { AppLayoutComponent } from './features/auth/us02/app-layout.component';
 import { ProposerDepartComponent } from './features/chauffeur/us06/proposer-depart.component';
-
+import { InscriptionComponent } from './features/auth/Us01/inscription.component';
 export const routes: Routes = [
   { path: 'demo-ui', component: UiDemoComponent },
 
   { path: '', pathMatch: 'full', redirectTo: 'connexion' },
   { path: 'connexion', component: ConnexionComponent },
-  // US01 : { path: 'inscription', component: ... },
+  { path: 'inscription', component: InscriptionComponent },
 
   // Pages connectées : en-tête + navigation. Chaque rôle a son parent protégé.
   {

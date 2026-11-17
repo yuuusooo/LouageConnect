@@ -1,0 +1,72 @@
+<div class="lc-public">
+  <span class="lc-public__brand">LouageConnect</span>
+
+  <section class="lc-form-card">
+    <h1>Créer un compte</h1>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <fieldset class="inscription__role">
+        <legend>Rôle</legend>
+        <div class="lc-choice-group">
+          <label class="lc-choice">
+            <input type="radio" formControlName="role" value="passenger" />
+            <span>Passager</span>
+          </label>
+          <label class="lc-choice">
+            <input type="radio" formControlName="role" value="driver" />
+            <span>Chauffeur de louage</span>
+          </label>
+        </div>
+        @if (roleError(); as message) {
+          <p class="inscription__error" role="alert">{{ message }}</p>
+        }
+      </fieldset>
+
+      <lc-field label="Nom complet" [error]="fullNameError()">
+        <input type="text" formControlName="fullName" autocomplete="name" />
+      </lc-field>
+
+      <lc-field label="Adresse e-mail" [error]="emailError()">
+        <input type="email" formControlName="email" autocomplete="email" />
+      </lc-field>
+
+      <lc-field label="Mot de passe" hint="8 caractères minimum." [error]="passwordError()">
+        <input type="password" formControlName="password" autocomplete="new-password" />
+      </lc-field>
+
+      @if (isDriver()) {
+        <section class="inscription__route" aria-labelledby="inscription-route-title">
+          <h3 id="inscription-route-title">Votre trajet</h3>
+
+          <lc-field label="Station de départ" [error]="stationError()">
+            <select formControlName="stationId">
+              <option [ngValue]="null">Choisir une station</option>
+              @for (station of stations; track station.id) {
+                <option [ngValue]="station.id">{{ station.name }}</option>
+              }
+            </select>
+          </lc-field>
+
+          <lc-field label="Destination" [error]="destinationError()">
+            <select formControlName="destinationId">
+              <option [ngValue]="null">Choisir une destination</option>
+              @for (destination of destinations(); track destination.id) {
+                <option [ngValue]="destination.id">{{ destination.name }}</option>
+              }
+            </select>
+          </lc-field>
+        </section>
+      }
+
+      @if (submitError(); as message) {
+        <lc-alert type="error">{{ message }}</lc-alert>
+      }
+
+      <lc-button type="submit" variant="primary" [loading]="loading()">Créer mon compte</lc-button>
+    </form>
+
+    <p class="lc-form-link">
+      Déjà inscrit ? <a routerLink="/connexion">Se connecter</a>
+    </p>
+  </section>
+</div>
