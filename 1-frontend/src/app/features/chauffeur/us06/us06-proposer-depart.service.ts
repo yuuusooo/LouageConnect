@@ -1,8 +1,9 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, mergeMap, of, throwError, timer } from 'rxjs';
-import { PROPOSALS_TEST, TRIP_REQUESTS_TEST } from '../../../core/data/test-data';
-import { Proposal, TripRequest, User } from '../../../core/models';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { Observable, catchError, throwError } from 'rxjs';
+import { Proposal, TripRequest } from '../../../core/models';
 import { AuthService } from '../../../core/services/auth.service';
+import { API_CONFIG } from '../../../core/config/api.config';
 
 export interface SendProposalData {
   tripRequestId: number;
@@ -10,77 +11,49 @@ export interface SendProposalData {
   availableSeats: number;
 }
 
+// Les composants lisent e.message : on convertit l'erreur HTTP en Error(message)
+const toError = (err: HttpErrorResponse) =>
+  throwError(() => new Error(
+    err.status === 0
+      ? 'Le serveur est injoignable. Réessayez.'
+      : err.error?.message ?? 'Une erreur est survenue. Réessayez.'
+  ));
+
 /**
- * Accès aux données de l'US06, en version « données de test ».
- * À remplacer par des appels HTTP vers l'API quand le backend sera prêt :
- * garder les mêmes noms de méthodes et les mêmes types de retour,
- * le composant n'aura alors pas à changer.
- * Le chauffeur est celui qui est connecté (AuthService.currentUser()).
+ * Accès aux données de l'US06 via l'API :
+ *  - GET  /trip-requests/:id            → la demande à laquelle répondre
+ *  - POST /trip-requests/:id/proposals  → enregistre la proposition
+ * Le jeton de connexion est ajouté par authInterceptor.
  */
 @Injectable({ providedIn: 'root' })
 export class Us06ProposerDepartService {
+  private readonly http = inject(HttpClient);
   private readonly auth = inject(AuthService);
-
-  /** Chauffeur connecté, ou null si personne n'est connecté ou si ce n'est pas un chauffeur. */
-  private get driver(): User | null {
-    const user = this.auth.currentUser();
-    return user?.role === 'driver' && user.driverRoute ? user : null;
-  }
 
   /** Récupère la demande à laquelle le chauffeur veut répondre. */
   getRequest(id: number): Observable<TripRequest> {
-    const driver = this.driver;
-    if (!driver) return this.fail('Connectez-vous avec un compte chauffeur pour proposer un départ.');
-
-    const request = TRIP_REQUESTS_TEST.find(r => r.id === id);
-    const error = this.checkRequest(request, driver);
-    if (error) return this.fail(error);
-    return this.later({ ...request! });
+    if (!this.isDriver()) return this.notDriver();
+    return this.http
+      .get<TripRequest>(`${API_CONFIG.baseUrl}/trip-requests/${id}`)
+      .pipe(catchError(toError));
   }
 
-  /** Enregistre la proposition ; la demande passe à « proposed ». */
+  /** Enregistre la proposition ; la demande passe à « proposed » (géré par le backend). */
   sendProposal(data: SendProposalData): Observable<Proposal> {
-    const driver = this.driver;
-    if (!driver) return this.fail('Connectez-vous avec un compte chauffeur pour proposer un départ.');
-
-    const request = TRIP_REQUESTS_TEST.find(r => r.id === data.tripRequestId);
-    const error = this.checkRequest(request, driver);
-    if (error) return this.fail(error);
-    if (data.availableSeats < request!.passengerCount) {
-      return this.fail(`Il faut au moins ${request!.passengerCount} places pour accueillir les passagers de cette demande.`);
-    }
-
-    const proposal: Proposal = {
-      id: Math.max(0, ...PROPOSALS_TEST.map(p => p.id)) + 1,
-      tripRequestId: request!.id,
-      driverId: driver.id,
-      driverName: driver.fullName,
-      departureTime: data.departureTime,
-      availableSeats: data.availableSeats,
-      status: 'pending',
-    };
-    PROPOSALS_TEST.push(proposal);
-    request!.status = 'proposed';
-    return this.later(proposal);
+    if (!this.isDriver()) return this.notDriver();
+    return this.http
+      .post<Proposal>(`${API_CONFIG.baseUrl}/trip-requests/${data.tripRequestId}/proposals`, {
+        departureTime: data.departureTime,
+        availableSeats: data.availableSeats,
+      })
+      .pipe(catchError(toError));
   }
 
-  /** Règles que l'API appliquera (permissions et statuts). */
-  private checkRequest(request: TripRequest | undefined, driver: User): string | null {
-    if (!request) return 'Cette demande est introuvable.';
-    if (request.destinationId !== driver.driverRoute?.destinationId) {
-      return 'Cette demande ne correspond pas à votre trajet.';
-    }
-    if (request.status === 'confirmed' || request.status === 'cancelled') {
-      return "Cette demande n'est plus disponible.";
-    }
-    return null;
+  private isDriver(): boolean {
+    return this.auth.currentUser()?.role === 'driver';
   }
 
-  private later<T>(value: T): Observable<T> {
-    return timer(300).pipe(mergeMap(() => of(value))); // simule le temps de réponse d'une API
-  }
-
-  private fail(message: string): Observable<never> {
-    return timer(300).pipe(mergeMap(() => throwError(() => new Error(message))));
+  private notDriver(): Observable<never> {
+    return throwError(() => new Error('Connectez-vous avec un compte chauffeur pour proposer un départ.'));
   }
 }
