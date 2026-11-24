@@ -121,11 +121,28 @@ async function listForDriver(req, res, next) {
   }
 }
 
+// ==========================================
+// US10 — Refuser une proposition (Passager uniquement)
+// ==========================================
+async function refuse(req, res, next) {
+  try {
+    const proposalId = parseId(req.params.id);
+    const updatedProposal = await proposalService.refuseProposal(req.user.id, proposalId);
+    return res.status(200).json({
+      message: 'La proposition a été refusée.',
+      proposal: updatedProposal
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 // EXPORTS (Un unique export global propre)
-module.exports = { 
-  getRequestById, 
-  create, 
-  listForRequest, 
-  accept, 
-  listForDriver 
+module.exports = {
+  getRequestById,
+  create,
+  listForRequest,
+  accept,
+  refuse,
+  listForDriver
 };

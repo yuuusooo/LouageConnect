@@ -40,6 +40,10 @@ app.use('/api/trip-requests', tripRequestRoutes);
 app.use('/api/trip-requests', proposalRoutes);
 app.use('/api/proposals', proposalRoutes);
 
+
+// US08 & US10 — Accepter ou refuser une proposition (Passager uniquement)
+app.post('/api/proposals/:id/accept', authenticate, requireRole('passenger'), proposalController.accept);
+app.post('/api/proposals/:id/refuse', authenticate, requireRole('passenger'), proposalController.refuse);
 // Gestion des erreurs
 app.use(notFoundHandler);
 app.use(errorHandler);

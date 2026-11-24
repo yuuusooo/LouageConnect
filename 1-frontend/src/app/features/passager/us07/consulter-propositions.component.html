@@ -9,7 +9,7 @@
   <lc-button variant="secondary" (click)="back()">Retour à mes demandes</lc-button>
 } @else if (request(); as demande) {
   
-  <!-- Message de succès US08 -->
+  <!-- Message de succès US08 / US10 -->
   @if (successMessage()) {
     <lc-alert type="success">{{ successMessage() }}</lc-alert>
   }
@@ -26,14 +26,17 @@
       @for (proposition of proposals(); track proposition.id) {
         <lc-proposal-card [proposal]="proposition">
           
-          <!-- US08 : bouton « Accepter » (visible si proposition.status === 'pending') -->
+          <!-- US08 & US10 : boutons « Accepter » et « Refuser » projetés via <ng-container footer> -->
           @if (proposition.status === 'pending') {
-            <lc-button footer variant="primary" (click)="openAcceptDialog(proposition)">
-              Accepter
-            </lc-button>
+            <ng-container footer>
+              <lc-button variant="primary" (click)="openAcceptDialog(proposition)">
+                Accepter
+              </lc-button>
+              <lc-button variant="ghost" (click)="openRefuseDialog(proposition)">
+                Refuser
+              </lc-button>
+            </ng-container>
           }
-
-          <!-- US10 : bouton « Refuser » ici (visible si proposition.status === 'pending') -->
           
         </lc-proposal-card>
       }
@@ -52,5 +55,17 @@
     [danger]="false"
     (confirmed)="confirmAccept()"
     (cancelled)="cancelAccept()">
+  </lc-confirm-dialog>
+}
+
+<!-- Modale de confirmation US10 -->
+@if (showRefuseDialog()) {
+  <lc-confirm-dialog
+    title="Refuser cette proposition ?"
+    [message]="refuseDialogMessage"
+    confirmLabel="Refuser la proposition"
+    [danger]="true"
+    (confirmed)="confirmRefuse()"
+    (cancelled)="cancelRefuse()">
   </lc-confirm-dialog>
 }
