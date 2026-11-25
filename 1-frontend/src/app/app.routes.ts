@@ -11,7 +11,7 @@ import { MesDemandesComponent } from './features/passager/us04/mes-demandes.comp
 import { InscriptionComponent } from './features/auth/Us01/inscription.component';
 import { DemandesRecuesComponent } from './features/chauffeur/us05/demandes-recues.component';
 import { ConsulterPropositionsComponent } from './features/passager/us07/consulter-propositions.component';
-
+import { ProfilComponent } from './features/profil/us19/profil.component';
 
 export const routes: Routes = [
   { path: 'demo-ui', component: UiDemoComponent },
@@ -27,6 +27,7 @@ export const routes: Routes = [
     component: AppLayoutComponent,
     canActivate: [authGuard],
     children: [
+      { path: 'profil', component: ProfilComponent },
       {
         path: 'passager',
         canActivate: [roleGuard],
