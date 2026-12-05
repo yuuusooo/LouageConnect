@@ -1,6 +1,7 @@
 const { pool } = require('../config/db');
 const ApiError = require('../utils/ApiError');
 const proposalService = require('../services/proposal.service');
+const tripRequestService = require('../services/trip-request.service');
 
 const MAX_SEATS = 10;
 
@@ -137,6 +138,22 @@ async function refuse(req, res, next) {
   }
 }
 
+// ==========================================
+// US11 — Annuler une demande non confirmée (Passager uniquement)
+// ==========================================
+async function cancel(req, res, next) {
+  try {
+    const requestId = parseId(req.params.id);
+    const request = await tripRequestService.cancelTripRequest(req.user.id, requestId);
+    return res.status(200).json({
+      message: 'La demande a été annulée.',
+      request
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 // EXPORTS (Un unique export global propre)
 module.exports = {
   getRequestById,
@@ -144,5 +161,6 @@ module.exports = {
   listForRequest,
   accept,
   refuse,
-  listForDriver
+  listForDriver,
+  cancel
 };

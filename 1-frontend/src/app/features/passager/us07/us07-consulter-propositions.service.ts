@@ -36,6 +36,16 @@ export class Us07ConsulterPropositionsService {
     return this.fetch(tripRequestId).pipe(map(r => r.proposals));
   }
 
+  /** US11 — Annuler une demande non confirmée. */
+  cancelRequest(id: number): Observable<{ message: string; request: TripRequest }> {
+    return this.http
+      .patch<{ message: string; request: TripRequest }>(
+        `${API_CONFIG.baseUrl}/trip-requests/${id}/cancel`,
+        {}
+      )
+      .pipe(catchError(toError));
+  }
+
   // Un seul appel à l'API pour les deux méthodes.
   private fetch(id: number): Observable<ProposalsResponse> {
     return this.http

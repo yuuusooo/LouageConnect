@@ -184,9 +184,82 @@ async function getTripRequestsForPassenger(passengerId) {
   return rows.map(mapTripRequestRow);
 }
 
+/**
+ * US11 — Annuler une demande non confirmée (passager propriétaire uniquement).
+ * - 'pending' ou 'proposed' -> 'cancelled'
+ * - les propositions encore 'pending' passent à 'not_selected'
+ */
+async function cancelTripRequest(passengerId, requestId) {
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+
+    // On verrouille la demande pour éviter une annulation et une acceptation simultanées
+    const [rows] = await connection.execute(
+      'SELECT id, passenger_id, status FROM trip_requests WHERE id = ? FOR UPDATE',
+      [requestId]
+    );
+
+    if (rows.length === 0) {
+      throw new ApiError(404, 'Cette demande est introuvable.');
+    }
+    const request = rows[0];
+
+    if (request.passenger_id !== passengerId) {
+      throw new ApiError(403, 'Vous ne pouvez annuler que vos propres demandes.');
+    }
+    if (request.status === 'confirmed') {
+      throw new ApiError(409, 'Une demande confirmée ne peut pas être annulée.');
+    }
+    if (request.status === 'cancelled') {
+      throw new ApiError(409, 'Cette demande est déjà annulée.');
+    }
+
+    await connection.execute(
+      "UPDATE trip_requests SET status = 'cancelled' WHERE id = ?",
+      [requestId]
+    );
+    await connection.execute(
+      "UPDATE proposals SET status = 'not_selected' WHERE trip_request_id = ? AND status = 'pending'",
+      [requestId]
+    );
+
+    await connection.commit();
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
+
+  // On renvoie la demande à jour, au format habituel
+  const [updatedRows] = await pool.execute(
+    `SELECT
+      tr.id,
+      tr.passenger_id,
+      tr.destination_id,
+      s.name AS station_name,
+      d.name AS destination_name,
+      tr.travel_date,
+      tr.travel_time,
+      tr.passenger_count,
+      tr.status,
+      tr.created_at,
+      tr.updated_at
+    FROM trip_requests tr
+    INNER JOIN destinations d ON d.id = tr.destination_id
+    INNER JOIN stations s ON s.id = d.station_id
+    WHERE tr.id = ?
+    LIMIT 1`,
+    [requestId]
+  );
+  return mapTripRequestRow(updatedRows[0]);
+}
+
 module.exports = {
   createTripRequest,
   getOpenRequestsForDriver,
   getTripRequestsForPassenger,
+  cancelTripRequest,
   mapTripRequestRow
 };

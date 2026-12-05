@@ -46,6 +46,11 @@ export class ConsulterPropositionsComponent implements OnInit {
   readonly isRefusing = signal(false);
   refuseDialogMessage = '';
 
+  // États US11 (Annuler la demande)
+  readonly showCancelDialog = signal(false);
+  readonly isCancelling = signal(false);
+  readonly cancelError = signal<string | null>(null);
+
   ngOnInit(): void {
     this.load();
   }
@@ -140,6 +145,36 @@ export class ConsulterPropositionsComponent implements OnInit {
         this.showRefuseDialog.set(false);
         this.isRefusing.set(false);
         this.error.set(err.message);
+      }
+    });
+  }
+
+  // --- Logique US11 : Annuler la demande ---
+  openCancelDialog(): void {
+    this.cancelError.set(null);
+    this.showCancelDialog.set(true);
+  }
+
+  closeCancelDialog(): void {
+    this.showCancelDialog.set(false);
+  }
+
+  confirmCancel(): void {
+    const req = this.request();
+    if (!req || this.isCancelling()) return;
+
+    this.isCancelling.set(true);
+    this.service.cancelRequest(req.id).subscribe({
+      next: (res) => {
+        this.showCancelDialog.set(false);
+        this.isCancelling.set(false);
+        this.successMessage.set(res.message || 'La demande a été annulée.');
+        this.load();
+      },
+      error: (err: Error) => {
+        this.showCancelDialog.set(false);
+        this.isCancelling.set(false);
+        this.cancelError.set(err.message);
       }
     });
   }

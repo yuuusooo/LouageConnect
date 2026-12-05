@@ -43,7 +43,14 @@
     </div>
   }
 
-  <!-- US11 : bouton « Annuler la demande » ici (visible si demande.status est 'pending' ou 'proposed') -->
+  <!-- US11 : annulation d'une demande non confirmée -->
+  @if (cancelError()) {
+    <lc-alert type="error">{{ cancelError() }}</lc-alert>
+  }
+  @if (demande.status === 'pending' || demande.status === 'proposed') {
+    <lc-button variant="ghost" (click)="openCancelDialog()">Annuler la demande</lc-button>
+  }
+  
 }
 
 <!-- Modale de confirmation US08 -->
@@ -67,5 +74,17 @@
     [danger]="true"
     (confirmed)="confirmRefuse()"
     (cancelled)="cancelRefuse()">
+  </lc-confirm-dialog>
+}
+
+<!-- Modale de confirmation US11 -->
+@if (showCancelDialog()) {
+  <lc-confirm-dialog
+    title="Annuler cette demande ?"
+    message="Les chauffeurs ne la verront plus."
+    confirmLabel="Annuler la demande"
+    [danger]="true"
+    (confirmed)="confirmCancel()"
+    (cancelled)="closeCancelDialog()">
   </lc-confirm-dialog>
 }
