@@ -1,0 +1,75 @@
+.tdb__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-s8);
+}
+
+.tdb__retry {
+  margin-top: var(--lc-s4);
+}
+
+.tdb__tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--lc-s4);
+}
+
+.tdb__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-s4);
+}
+
+.tdb__bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-s3);
+}
+
+.tdb__row {
+  display: grid;
+  grid-template-columns: 1fr 2fr auto;
+  align-items: center;
+  gap: var(--lc-s4);
+}
+
+.tdb__station {
+  margin-left: var(--lc-s2);
+  color: var(--lc-muted);
+}
+
+.tdb__track {
+  display: block;
+  height: var(--lc-s3);
+  background: var(--lc-primary-soft);
+  border-radius: var(--lc-r-pill);
+  overflow: hidden;
+}
+
+.tdb__fill {
+  display: block;
+  height: 100%;
+  background: var(--lc-primary);
+  border-radius: var(--lc-r-pill);
+}
+
+.tdb__count {
+  font-weight: 600;
+  color: var(--lc-ink);
+}
+
+@media (max-width: 640px) {
+  .tdb__tiles {
+    grid-template-columns: 1fr;
+  }
+  .tdb__row {
+    grid-template-columns: 1fr auto;
+  }
+  .tdb__track {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

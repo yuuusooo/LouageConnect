@@ -2,10 +2,12 @@ const express = require('express');
 const referenceRoutes = require('./routes/reference.routes');
 const tripRequestRoutes = require('./routes/trip-request.routes');
 const proposalRoutes = require('./routes/proposal.routes');
+const adminRoutes = require('./routes/admin.routes');
 const authRoutes = require('./routes/auth.routes');
 const { authenticate, requireRole } = require('./middlewares/auth.middleware');
 const proposalController = require('./controllers/proposal.controller');
 const { notFoundHandler, errorHandler } = require('./middlewares/error.middleware');
+
 
 const app = express();
 
@@ -44,6 +46,7 @@ app.use('/api/proposals', proposalRoutes);
 // US08 & US10 — Accepter ou refuser une proposition (Passager uniquement)
 app.post('/api/proposals/:id/accept', authenticate, requireRole('passenger'), proposalController.accept);
 app.post('/api/proposals/:id/refuse', authenticate, requireRole('passenger'), proposalController.refuse);
+app.use('/api/admin', adminRoutes);
 // Gestion des erreurs
 app.use(notFoundHandler);
 app.use(errorHandler);
