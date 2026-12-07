@@ -12,6 +12,13 @@ function parseId(value) {
   return Number(value);
 }
 
+function parseProposalId(value) {
+  if (!/^\d+$/.test(String(value))) {
+    throw new ApiError(404, 'Proposition introuvable.');
+  }
+  return Number(value);
+}
+
 /** Vérifie le corps envoyé par le formulaire US06 (mêmes messages que l'interface). */
 function parseProposalBody(body) {
   const { departureTime, availableSeats } = body || {};
@@ -97,8 +104,8 @@ const accept = async (req, res, next) => {
 
     // 2. Mettre à jour les statuts
     await Promise.all([
-      pool.query(`UPDATE proposals SET status = 'accepted' WHERE id = ?`, [proposalId]),
-      pool.query(`UPDATE proposals SET status = 'not_selected' WHERE trip_request_id = ? AND id != ?`, [proposal.trip_request_id, proposalId]),
+      pool.query(`UPDATE proposals SET status = 'accepted' WHERE id = ? AND status = 'pending'`, [proposalId]),
+      pool.query(`UPDATE proposals SET status = 'not_selected' WHERE trip_request_id = ? AND id != ? AND status = 'pending'`, [proposal.trip_request_id, proposalId]),
       pool.query(`UPDATE trip_requests SET status = 'confirmed' WHERE id = ?`, [proposal.trip_request_id])
     ]);
 
@@ -154,6 +161,18 @@ async function cancel(req, res, next) {
   }
 }
 
+// ==========================================
+// US13 — Annuler une proposition envoyée (Chauffeur uniquement)
+// ==========================================
+async function cancelByDriver(req, res, next) {
+  try {
+    const proposal = await proposalService.cancelProposalByDriver(req.user.id, parseProposalId(req.params.id));
+    return res.status(200).json(proposal);
+  } catch (error) {
+    return next(error);
+  }
+}
+
 // EXPORTS (Un unique export global propre)
 module.exports = {
   getRequestById,
@@ -162,5 +181,6 @@ module.exports = {
   accept,
   refuse,
   listForDriver,
-  cancel
+  cancel,
+  cancelByDriver
 };

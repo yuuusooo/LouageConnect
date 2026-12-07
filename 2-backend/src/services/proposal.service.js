@@ -304,11 +304,44 @@ async function refuseProposal(passengerId, proposalId) {
   const [updated] = await pool.execute(`${PROPOSAL_SELECT} WHERE p.id = ? LIMIT 1`, [proposalId]);
   return mapProposalRow(updated[0]);
 }
+
+
+/**
+ * US13 — Annuler une proposition (Chauffeur propriétaire, proposition encore « pending »).
+ * L'UPDATE gardé évite d'écraser une acceptation survenue au même moment.
+ */
+async function cancelProposalByDriver(driverId, proposalId) {
+  const [result] = await pool.execute(
+    "UPDATE proposals SET status = 'cancelled' WHERE id = ? AND driver_id = ? AND status = 'pending'",
+    [proposalId, driverId]
+  );
+
+  if (result.affectedRows === 0) {
+    const [rows] = await pool.execute('SELECT driver_id, status FROM proposals WHERE id = ?', [proposalId]);
+    const row = rows[0];
+    if (!row) {
+      throw new ApiError(404, 'Proposition introuvable.');
+    }
+    if (row.driver_id !== driverId) {
+      throw new ApiError(403, 'Vous ne pouvez annuler que vos propres propositions.');
+    }
+    if (row.status === 'accepted') {
+      throw new ApiError(409, 'Une proposition acceptée ne peut pas être annulée.');
+    }
+    throw new ApiError(409, 'Cette proposition ne peut plus être annulée.');
+  }
+
+  const [updated] = await pool.execute(`${PROPOSAL_SELECT} WHERE p.id = ? LIMIT 1`, [proposalId]);
+  return mapProposalRow(updated[0]);
+}
+
+
 module.exports = {
   getTripRequestForUser,
   createProposal,
   getProposalsForPassengerRequest,
   getProposalsForDriver,
   refuseProposal,
+  cancelProposalByDriver,
   mapProposalRow
 };
