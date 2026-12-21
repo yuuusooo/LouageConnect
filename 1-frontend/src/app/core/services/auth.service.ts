@@ -64,4 +64,10 @@ export class AuthService {
   private write(key: string, value: string): void {
     try { sessionStorage.setItem(key, value); } catch { /* stockage indisponible */ }
   }
+  
+  updateCurrentUser(updatedUser: User): void {
+    this.user.set(updatedUser);
+    this.write(USER_KEY, JSON.stringify(updatedUser));
+  }
 }
+

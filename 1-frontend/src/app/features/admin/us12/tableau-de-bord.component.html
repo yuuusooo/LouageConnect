@@ -1,0 +1,82 @@
+<div class="lc-page">
+  <lc-page-header title="Tableau de bord"></lc-page-header>
+
+  <div class="tdb__body" aria-live="polite">
+    @switch (state()) {
+      @case ('loading') {
+        <lc-spinner label="Chargement du tableau de bord" />
+      }
+      @case ('error') {
+        <div>
+          <lc-alert type="error">
+            Impossible de charger le tableau de bord. Vérifiez votre connexion puis réessayez.
+          </lc-alert>
+          <div class="tdb__retry">
+            <lc-button variant="secondary" (click)="load()">Réessayer</lc-button>
+          </div>
+        </div>
+      }
+      @case ('empty') {
+        <lc-empty-state
+          title="Aucune demande pour le moment"
+          text="Les chiffres apparaîtront dès que des demandes seront publiées."
+        ></lc-empty-state>
+      }
+      @case ('content') {
+        @if (data(); as d) {
+          <div class="tdb__tiles">
+            <lc-stat-tile label="Demandes" [value]="d.totals.requests" />
+            <lc-stat-tile label="Propositions" [value]="d.totals.proposals" />
+            <lc-stat-tile label="Confirmations" [value]="d.totals.confirmations" />
+          </div>
+
+          <section class="tdb__section">
+            <h2>Demandes par destination</h2>
+            <ul class="tdb__bars">
+              @for (row of d.byDestination; track row.destinationId) {
+                <li class="tdb__row">
+                  <span class="tdb__name">
+                    {{ row.destinationName }}
+                    <span class="tdb__station">{{ row.stationName }}</span>
+                  </span>
+                  <span class="tdb__track" aria-hidden="true">
+                    <span class="tdb__fill" [style.width.%]="percent(row.requestCount)"></span>
+                  </span>
+                  <span class="tdb__count">{{ row.requestCount }}</span>
+                </li>
+              }
+            </ul>
+          </section>
+
+          <section class="tdb__section">
+            <h2>Demandes récentes</h2>
+            <div class="lc-table-wrap">
+              <table class="lc-table">
+                <thead>
+                  <tr>
+                    <th>Trajet</th>
+                    <th>Date</th>
+                    <th>Heure</th>
+                    <th>Passagers</th>
+                    <th>Statut</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (request of d.recentRequests; track request.id) {
+                    <tr>
+                      <td>{{ request.stationName }} → {{ request.destinationName }}</td>
+                      <td>{{ formatDate(request.travelDate) }}</td>
+                      <td>{{ formatHeure(request.travelTime) }}</td>
+                      <td>{{ formatPassagers(request.passengerCount) }}</td>
+                      <td><lc-status-badge [status]="request.status" /></td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </section>
+        }
+      }
+    }
+  </div>
+</div>

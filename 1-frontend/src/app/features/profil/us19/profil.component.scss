@@ -1,0 +1,36 @@
+:host {
+  display: block;
+}
+
+.profil-page__card {
+  padding: var(--lc-s6);
+  max-width: calc(var(--lc-s16) * 8);
+  background: var(--lc-surface);
+  border: 1px solid var(--lc-line);
+  border-radius: var(--lc-r-md);
+}
+
+.profil-page__section {
+  margin: var(--lc-s6) 0 var(--lc-s4);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.profil-page__section:first-of-type {
+  margin-top: 0;
+}
+
+.profil-page__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--lc-s4);
+}
+
+.profil-page__alert {
+  margin-top: var(--lc-s4);
+  max-width: calc(var(--lc-s16) * 8);
+}
+
+.profil-page__actions {
+  margin-top: var(--lc-s6);
+}

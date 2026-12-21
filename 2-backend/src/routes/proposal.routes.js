@@ -12,6 +12,9 @@ router.post(
   proposalController.accept
 );
 
+// US11 — Annuler une demande non confirmée (Passager uniquement)
+router.patch('/:id/cancel', authenticate, requireRole('passenger'), proposalController.cancel);
+
 // Demande par id : passager propriétaire (US07) ou chauffeur concerné (US06)
 router.get('/:id', authenticate, proposalController.getRequestById);
 

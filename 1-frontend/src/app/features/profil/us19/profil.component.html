@@ -1,0 +1,90 @@
+<div class="lc-page profil-page">
+  <lc-page-header title="Mon profil"></lc-page-header>
+
+  @if (loading()) {
+    <lc-spinner label="Chargement de votre profil" />
+  } @else if (loadError(); as message) {
+    <lc-alert type="error">{{ message }}</lc-alert>
+    <lc-button variant="secondary" (click)="loadProfile()">Réessayer</lc-button>
+  } @else {
+    @if (successMessage(); as msg) {
+      <div class="profil-page__alert">
+        <lc-alert type="success">{{ msg }}</lc-alert>
+      </div>
+    }
+
+    <form class="profil-page__card" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <h2 class="profil-page__section">Informations personnelles</h2>
+
+      <div class="profil-page__fields">
+        <lc-field label="Nom complet" [error]="fullNameError()">
+          <input type="text" formControlName="fullName" />
+        </lc-field>
+
+        <lc-field
+          label="Adresse e-mail"
+          hint="L'adresse e-mail associée au compte ne peut pas être modifiée."
+        >
+          <input type="email" formControlName="email" />
+        </lc-field>
+      </div>
+
+      @if (isDriver()) {
+        <h2 class="profil-page__section">Ligne desservie (Chauffeur)</h2>
+        <div class="profil-page__fields">
+          <lc-field label="Station de départ">
+            <select
+              formControlName="stationId"
+              (ngModelChange)="onStationChange($event)"
+            >
+              <option [ngValue]="null" disabled>Choisir une station</option>
+              @for (s of stations(); track s.id) {
+                <option [ngValue]="s.id">{{ s.name }}</option>
+              }
+            </select>
+          </lc-field>
+
+          <lc-field label="Destination desservie" [error]="destinationError()">
+            <select formControlName="destinationId">
+              <option [ngValue]="null" disabled>Choisir une destination</option>
+              @for (d of destinations(); track d.id) {
+                <option [ngValue]="d.id">{{ d.name }}</option>
+              }
+            </select>
+          </lc-field>
+        </div>
+      }
+
+      <h2 class="profil-page__section">Changer le mot de passe (optionnel)</h2>
+      <div class="profil-page__fields">
+        <lc-field label="Mot de passe actuel">
+          <input
+            type="password"
+            formControlName="currentPassword"
+            placeholder="Requis uniquement pour changer de mot de passe"
+          />
+        </lc-field>
+
+        <lc-field label="Nouveau mot de passe" [error]="newPasswordError()">
+          <input
+            type="password"
+            formControlName="newPassword"
+            placeholder="Minimum 8 caractères"
+          />
+        </lc-field>
+      </div>
+
+      @if (submitError(); as err) {
+        <div class="profil-page__alert">
+          <lc-alert type="error">{{ err }}</lc-alert>
+        </div>
+      }
+
+      <div class="profil-page__actions">
+        <lc-button type="submit" variant="primary" [loading]="saving()">
+          Enregistrer les modifications
+        </lc-button>
+      </div>
+    </form>
+  }
+</div>

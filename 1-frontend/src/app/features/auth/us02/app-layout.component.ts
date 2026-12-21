@@ -8,14 +8,18 @@ const LINKS_BY_ROLE: Record<Role, LcNavLink[]> = {
   passenger: [
     { label: 'Mes demandes', path: '/passager/demandes', exact: true },
     { label: 'Nouvelle demande', path: '/passager/demandes/nouvelle' },
+    { label: 'Mon profil', path: '/profil' },
   ],
   driver: [
     { label: 'Demandes reçues', path: '/chauffeur/demandes' },
     { label: 'Mes propositions', path: '/chauffeur/propositions' },
+    { label: 'Mon profil', path: '/profil' },
   ],
-  admin: [{ label: 'Tableau de bord', path: '/admin/tableau-de-bord' }],
+  admin: [
+    { label: 'Tableau de bord', path: '/admin/tableau-de-bord' },
+    { label: 'Mon profil', path: '/profil' },
+  ],
 };
-
 /** Parent de toutes les pages connectées : fournit l'en-tête, la navigation du rôle et la déconnexion. */
 @Component({
   selector: 'app-layout',
